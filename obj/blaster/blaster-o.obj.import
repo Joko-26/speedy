@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://bumc2pve1u5ar"
+path="res://.godot/imported/blaster-o.obj-3f1e1f66d34d930227fc203a0a47395d.mesh"
+
+[deps]
+
+files=["res://.godot/imported/blaster-o.obj-3f1e1f66d34d930227fc203a0a47395d.mesh"]
+
+source_file="res://obj/blaster/blaster-o.obj"
+dest_files=["res://.godot/imported/blaster-o.obj-3f1e1f66d34d930227fc203a0a47395d.mesh", "res://.godot/imported/blaster-o.obj-3f1e1f66d34d930227fc203a0a47395d.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false
