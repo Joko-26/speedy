@@ -2,21 +2,38 @@ extends CharacterBody3D
 
 enum States {IDLE, SPRINTING, WALKING, JUMPING, FALLING, SWINGING, SLIDE, DASH}
 
+@export_category("walk")
 @export var SPEED : float
 @export var SPRINT_SPEED : float
-@export var JUMP_VELOCITY : float
+
+@export_category("dash")
 @export var DASH_VELOCITY : float
 @export var DASH_DURATION : float
+
+@export_category("slide")
+@export var SLIDE_DURATION = 20.0
+@export var SLIDE_SPEED = 14.0
+@export var SLIDE_FRICTION = 6.0
+@export var CROUCH_HEIGHT = 1.0
+@export var STAND_HEIGHT = 1.8
+
+@export_category("swing")
 @export var SWING_FORCE : float
 @export var SWING_DAMPING : float
 @export var MAX_SWING_DISTANCE : float
+
+@export_category("jump")
+@export var JUMP_VELOCITY : float
+@export var MAX_JUMPS : int
+
+@export_category("camera-controller")
 @export var MOUSE_SENSITIVITY : float 
 @export var TILT_LOWER_LIMIT := deg_to_rad(-90.0)
 @export var TILT_UPPER_LIMIT := deg_to_rad(90.0)
 @export var CAMERA_CONTROLLER : Camera3D
-@export var MAX_JUMPS : int
 
-@onready var WebLine = $WebLine
+
+@onready var rope = $Rope
 
 
 var state: States = States.IDLE
@@ -78,29 +95,36 @@ func _shoot_web():
 		swing_point = result.position
 
 # simulate swinging web
-func _draw_web_line(start: Vector3, end: Vector3):
-	# clear mesh
-	immediate_mesh.clear_surfaces()
-	immediate_mesh.surface_begin(Mesh.PRIMITIVE_LINES)
+func _draw_rope(start: Vector3, end: Vector3):
+	var dist = self.global_position.distance_to(swing_point)
+	rope.look_at(swing_point)
+	rope.scale = Vector3(1, 1, -dist)
+
+func _start_slide():
+	_set_state(States.SLIDE)
 	
-	# create new mesh positions
-	immediate_mesh.surface_add_vertex(start)
-	immediate_mesh.surface_add_vertex(end)
+	$CollisionShape3D.shape.height = CROUCH_HEIGHT
+	$hitbox/CollisionShape3D.shape.height = CROUCH_HEIGHT
 	
-	# create mesh
-	immediate_mesh.surface_end()
+func _stop_slide():
+	_set_state(States.IDLE)
+	$CollisionShape3D.shape.height = STAND_HEIGHT
+	$hitbox/CollisionShape3D.shape.height = STAND_HEIGHT
+	
+	var move_dir = Vector3(velocity.x, 0, velocity.z).normalized()
+	velocity = move_dir * SLIDE_SPEED
 
 func _unhandled_input(event: InputEvent) -> void:
 	_mouse_input = event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED
 	if _mouse_input:
 		_rotation_input = -event.relative.x * MOUSE_SENSITIVITY
 		_tilt_input = -event.relative.y * MOUSE_SENSITIVITY
-		
+
 func _input(event):
 	# exit
 	if event.is_action_pressed("exit"):
 		get_tree().quit()
-		
+
 func _update_camera(delta):
 	
 	# Rotates camera using euler rotation
@@ -124,12 +148,10 @@ func _ready() -> void:
 	jump = JUMP_VELOCITY
 	# Get mouse input
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	rope.visible = false
 	
-	WebLine.mesh = immediate_mesh
 
 func _physics_process(delta):
-	print(state)
-	
 	# Update camera movement based on mouse movement
 	_update_camera(delta)
 	
@@ -137,29 +159,43 @@ func _physics_process(delta):
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	else:
-		_set_state(States.IDLE)
+		if not state == States.DASH and not state == States.SLIDE:
+			_set_state(States.IDLE)
 	
 	# sprinting
-	if Input.is_action_pressed("sprint"):
+	if Input.is_action_pressed("sprint") and not state == States.SWINGING and not state == States.SLIDE:
 		_set_state(States.SPRINTING)
-	elif Input.is_action_just_released("sprint"):
+	elif Input.is_action_just_released("sprint") and not state == States.SWINGING and not state == States.SLIDE:
 		_set_state(States.WALKING)
 		
 		
 	# Jumping
 	if Input.is_action_just_pressed("jump"):
 		if is_on_floor():
-			jump_count = 1
+			if not state == States.SWINGING:
+				jump_count = 1
 			velocity.y = jump
 			_set_state(States.JUMPING)
+
 		if not is_on_floor() and jump_count <= MAX_JUMPS:
+			if not state == States.SWINGING :
+				jump_count += 1
 			velocity.y = jump
 			_set_state(States.JUMPING)
-			jump_count += 1
 	
+	# sliding
+	if Input.is_action_just_pressed("slide") and is_on_floor() and velocity.length() > 2.0:
+		_start_slide()
+		
+	if state == States.SLIDE:
+		var friction_force = velocity * SLIDE_FRICTION * delta
+		velocity -= friction_force
+		
+		if velocity.length() < SLIDE_DURATION:
+			_stop_slide()
+
 	# swinging
-	if Input.is_action_just_pressed("swing"):
-		print("swing")
+	if Input.is_action_just_pressed("swing") :
 		_shoot_web()
 		
 	if state == States.SWINGING:
@@ -167,8 +203,8 @@ func _physics_process(delta):
 		var distance = to_hook.length()
 
 		if distance > 0:
-			_draw_web_line(global_position, swing_point)
-			WebLine.visible = true
+			_draw_rope(self.global_position, swing_point)
+			rope.visible = true
 			
 			var direction_to_hook = to_hook.normalized()
 
@@ -180,7 +216,7 @@ func _physics_process(delta):
 
 			velocity += (force + damping) * delta
 	else:
-		WebLine.visible = false
+		rope.visible = false
 	
 	# Dash
 	if Input.is_action_just_pressed("dash"):
@@ -191,7 +227,7 @@ func _physics_process(delta):
 		velocity.x = direction.x * DASH_VELOCITY
 		velocity.z = direction.z * DASH_VELOCITY
 	
-	if is_on_floor() and not state == States.DASH:
+	if is_on_floor() and not state == States.DASH and not state == States.SLIDE:
 		# Moving
 		var input_dir = Input.get_vector("left", "right", "forward", "backward")
 		
@@ -209,4 +245,5 @@ func _physics_process(delta):
 
 
 func _on_dash_timeout() -> void:
-	_set_state(States.IDLE) # Replace with function body.
+	if not state == States.SWINGING:
+		_set_state(States.IDLE) # Replace with function body.

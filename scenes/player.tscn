@@ -1,9 +1,8 @@
 [gd_scene load_steps=8 format=3 uid="uid://crc8i48xbm0ki"]
 
 [ext_resource type="Script" uid="uid://bcq6eqp7i8b5e" path="res://scripts/player.gd" id="1_bexej"]
+[ext_resource type="PackedScene" uid="uid://b8ophetwei2tr" path="res://scenes/rope.tscn" id="2_qhqgy"]
 [ext_resource type="Script" uid="uid://6uxemtc2qan1" path="res://scripts/reticle.gd" id="4_hcdxn"]
-
-[sub_resource type="ImmediateMesh" id="ImmediateMesh_g2els"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_h2i8x"]
 
@@ -20,14 +19,13 @@ metallic_specular = 1.0
 script = ExtResource("1_bexej")
 SPEED = 50.0
 SPRINT_SPEED = 60.0
-JUMP_VELOCITY = 5.0
 DASH_VELOCITY = 100.0
+JUMP_VELOCITY = 5.0
+MAX_JUMPS = 2
 MOUSE_SENSITIVITY = 0.5
 CAMERA_CONTROLLER = NodePath("cameraController/Camera3D")
-MAX_JUMPS = 2
 
-[node name="WebLine" type="MeshInstance3D" parent="."]
-mesh = SubResource("ImmediateMesh_g2els")
+[node name="Rope" parent="." instance=ExtResource("2_qhqgy")]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 shape = SubResource("CapsuleShape3D_h2i8x")
