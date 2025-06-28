@@ -1,7 +1,9 @@
-[gd_resource type="StandardMaterial3D" load_steps=2 format=3 uid="uid://bi3dri55ryv4j"]
+[gd_resource type="StandardMaterial3D" load_steps=3 format=3 uid="uid://bi3dri55ryv4j"]
 
 [ext_resource type="Texture2D" uid="uid://qtsvud4gaq0y" path="res://textures/Light/texture_02.png" id="1_47sbr"]
+[ext_resource type="Material" uid="uid://dwy3lj5w2smtt" path="res://shader/cel/shader_mat.tres" id="2_dqce8"]
 
 [resource]
+next_pass = ExtResource("2_dqce8")
 albedo_texture = ExtResource("1_47sbr")
 uv1_scale = Vector3(50, 50, 50)

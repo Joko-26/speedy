@@ -188,11 +188,21 @@ func _physics_process(delta):
 		_start_slide()
 		
 	if state == States.SLIDE:
-		var friction_force = velocity * SLIDE_FRICTION * delta
-		velocity -= friction_force
+		var floor_normal = get_floor_normal()
+		var slope_angle = rad_to_deg(acos(floor_normal.dot(Vector3.UP)))
+		if slope_angle > -80.0:
+			if slope_angle > 1.0:
+				var friction_force = velocity * SLIDE_FRICTION * delta
+				velocity -= friction_force * (slope_angle / 100)
+			else:
+				var friction_force = velocity * SLIDE_FRICTION * delta
+				velocity -= friction_force
 		
-		if velocity.length() < SLIDE_DURATION:
+			if velocity.length() < SLIDE_DURATION:
+				_stop_slide()
+		else:
 			_stop_slide()
+
 
 	# swinging
 	if Input.is_action_just_pressed("swing") :
@@ -227,19 +237,29 @@ func _physics_process(delta):
 		velocity.x = direction.x * DASH_VELOCITY
 		velocity.z = direction.z * DASH_VELOCITY
 	
-	if is_on_floor() and not state == States.DASH and not state == States.SLIDE:
-		# Moving
-		var input_dir = Input.get_vector("left", "right", "forward", "backward")
+	if not state == States.DASH and not state == States.SLIDE and not state == States.SWINGING:
+		if is_on_floor():
+			# Moving
+			var input_dir = Input.get_vector("left", "right", "forward", "backward")
+			
+			var direction = (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 		
-		var direction = (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
-	
-		if direction:
-			velocity.x = direction.x * speed
-			velocity.z = direction.z * speed
+			if direction:
+				velocity.x = direction.x * speed
+				velocity.z = direction.z * speed
+			else:
+				velocity.x = move_toward(velocity.x, 0, speed)
+				velocity.z = move_toward(velocity.z, 0, speed)
+			
 		else:
-			velocity.x = move_toward(velocity.x, 0, speed)
-			velocity.z = move_toward(velocity.z, 0, speed)
-	
+			var input_dir = Input.get_vector("left", "right", "forward", "backward")
+			
+			var direction = (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
+
+			if direction:
+				velocity.x += direction.x * delta 
+				velocity.z += direction.z * delta
+		
 		
 	move_and_slide()
 

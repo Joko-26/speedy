@@ -1,31 +1,55 @@
 extends CenterContainer
 
-@export var RETICLE_LINES:Array[Line2D]
-@export var PLAYER:CharacterBody3D
-@export var RETICLE_SPEED = 0.25
-@export var RETICLE_DISTANCE = 2.0
-@export var  DOT_RADIUS = 1.0
-@export var DOT_COLOR:Color = Color.WHITE
 
-# Called when the node enters the scene tree for the first time.
+@export_category("Circle")
+@export var CIRCLE_THICKNESS := 1.0
+
+@export_category("lines")
+@export var LINE_LENGHT := 10.0
+@export var LINE_THICKNESS := 1.0
+@export var LINE_START := 5.0
+
+@export_category("Dot")
+@export var  DOT_RADIUS := 1.0
+@export var DOT_COLOR:= Color.WHITE
+
+
+@onready var PLAYER = $"../.."
+@onready var CAMERA_CONTROLLER = $"../../cameraController/Camera3D"
+
+var circle_color := Color.RED 
+
+func _check_swing():
+	var space = PLAYER.get_world_3d().direct_space_state
+	var from = CAMERA_CONTROLLER.global_position
+	var to = from + CAMERA_CONTROLLER.global_transform.basis.z * -PLAYER.MAX_SWING_DISTANCE
+	
+	# create ray
+	var params = PhysicsRayQueryParameters3D.new()
+	params.from = from
+	params.to = to
+	params.exclude = [self]
+	var result = space.intersect_ray(params)
+
+	# check if swinging is possible
+	if result and result.position.distance_to(PLAYER.global_position) <= PLAYER.MAX_SWING_DISTANCE:
+		circle_color = Color.GREEN
+	else:
+		circle_color = Color.RED 
+
 func _ready() -> void:
-	queue_redraw()# Replace with function body.
+	queue_redraw()
 
-
-# Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
-	adjust_reticle_lines()
+	_check_swing()
+	queue_redraw()
 
 func _draw() -> void:
 	draw_circle(Vector2(0, 0), DOT_RADIUS, DOT_COLOR)
-
-func adjust_reticle_lines():
-	var vel = PLAYER.get_real_velocity()
-	var origin = Vector3(0, 0, 0)
-	var pos = Vector2(0, 0)
-	var speed = origin.distance_to(vel) + absf(PLAYER._tilt_input) + absf(PLAYER._rotation_input)
-
-	RETICLE_LINES[0].position = lerp(RETICLE_LINES[0].position, pos + Vector2(0, -speed * RETICLE_DISTANCE), RETICLE_SPEED)
-	RETICLE_LINES[1].position = lerp(RETICLE_LINES[1].position, pos + Vector2(speed * RETICLE_DISTANCE, 0), RETICLE_SPEED)
-	RETICLE_LINES[2].position = lerp(RETICLE_LINES[2].position, pos + Vector2(0, speed * RETICLE_DISTANCE), RETICLE_SPEED)
-	RETICLE_LINES[3].position = lerp(RETICLE_LINES[3].position, pos + Vector2(-speed * RETICLE_DISTANCE, 0), RETICLE_SPEED)
+	
+	draw_line(Vector2(0, -LINE_START), Vector2(0, -LINE_START - LINE_LENGHT), DOT_COLOR, LINE_THICKNESS)
+	draw_line(Vector2(0, LINE_START), Vector2(0, LINE_START + LINE_LENGHT), DOT_COLOR, LINE_THICKNESS)
+	draw_line(Vector2(-LINE_START, 0), Vector2(-LINE_START - LINE_LENGHT, 0), DOT_COLOR, LINE_THICKNESS)
+	draw_line(Vector2(LINE_START, 0), Vector2(LINE_START + LINE_LENGHT, 0), DOT_COLOR, LINE_THICKNESS)
+	
+	draw_arc(Vector2(0, 0), (LINE_LENGHT + LINE_START * 2 + CIRCLE_THICKNESS), 0.0, 360.0, 500, circle_color, CIRCLE_THICKNESS)
