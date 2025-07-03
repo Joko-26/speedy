@@ -1,10 +1,13 @@
 extends CharacterBody3D
 
-enum States {IDLE, SPRINTING, WALKING, JUMPING, FALLING, SWINGING, SLIDE, DASH}
+enum States {IDLE, SPRINTING, WALKING, JUMPING, FALLING, SWINGING, SLIDE, DASH, WALLJUMPING, WALLRUNNING}
 
 @export_category("walk")
 @export var SPEED : float
 @export var SPRINT_SPEED : float
+@export var FRICTION : float
+@export var AIR_SPEED_FACTOR : float
+@export var ACCELERATION : float
 
 @export_category("dash")
 @export var DASH_VELOCITY : float
@@ -25,6 +28,12 @@ enum States {IDLE, SPRINTING, WALKING, JUMPING, FALLING, SWINGING, SLIDE, DASH}
 @export_category("jump")
 @export var JUMP_VELOCITY : float
 @export var MAX_JUMPS : int
+
+@export_category("walljump")
+@export var WALLJUMP_VELOCITY : float
+
+@export_category("wallrun")
+@export var WALLRUN_GRAVITY : float
 
 @export_category("camera-controller")
 @export var MOUSE_SENSITIVITY : float 
@@ -64,6 +73,13 @@ func _set_state(new_state:States):
 		
 	if  state == States.SPRINTING:
 		speed = SPRINT_SPEED
+		
+	# wallrun
+	if previous_state == States.WALLRUNNING:
+		gravity = ProjectSettings.get_setting("physics/3d/default_gravity")
+		
+	if  state == States.WALLRUNNING:
+		gravity = WALLRUN_GRAVITY
 
 
 func _attack() -> void:
@@ -152,6 +168,9 @@ func _ready() -> void:
 	
 
 func _physics_process(delta):
+	var friction_force = velocity * FRICTION * delta
+	velocity -= friction_force
+	
 	# Update camera movement based on mouse movement
 	_update_camera(delta)
 	
@@ -172,16 +191,16 @@ func _physics_process(delta):
 	# Jumping
 	if Input.is_action_just_pressed("jump"):
 		if is_on_floor():
-			if not state == States.SWINGING:
-				jump_count = 1
+			jump_count = 1
 			velocity.y = jump
 			_set_state(States.JUMPING)
 
-		if not is_on_floor() and jump_count <= MAX_JUMPS:
-			if not state == States.SWINGING :
+		if not is_on_floor():
+			if jump_count <= MAX_JUMPS:
 				jump_count += 1
-			velocity.y = jump
-			_set_state(States.JUMPING)
+				velocity.y = jump
+				_set_state(States.JUMPING)
+
 	
 	# sliding
 	if Input.is_action_just_pressed("slide") and is_on_floor() and velocity.length() > 2.0:
@@ -192,11 +211,11 @@ func _physics_process(delta):
 		var slope_angle = rad_to_deg(acos(floor_normal.dot(Vector3.UP)))
 		if slope_angle > -80.0:
 			if slope_angle > 1.0:
-				var friction_force = velocity * SLIDE_FRICTION * delta
-				velocity -= friction_force * (slope_angle / 100)
+				var slide_friction_force = velocity * SLIDE_FRICTION * delta
+				velocity -= slide_friction_force * (slope_angle / 100)
 			else:
-				var friction_force = velocity * SLIDE_FRICTION * delta
-				velocity -= friction_force
+				var slide_friction_force = velocity * SLIDE_FRICTION * delta
+				velocity -= slide_friction_force
 		
 			if velocity.length() < SLIDE_DURATION:
 				_stop_slide()
@@ -225,6 +244,12 @@ func _physics_process(delta):
 			var damping = -velocity.normalized() * SWING_DAMPING
 
 			velocity += (force + damping) * delta
+			
+			if Input.is_action_just_pressed("jump"):
+				jump_count = 0
+				velocity.y = jump
+				_set_state(States.JUMPING)
+				
 	else:
 		rope.visible = false
 	
@@ -236,29 +261,46 @@ func _physics_process(delta):
 		var direction = (transform.basis * Vector3(0.0, 0, -1.0)).normalized()
 		velocity.x = direction.x * DASH_VELOCITY
 		velocity.z = direction.z * DASH_VELOCITY
-	
-	if not state == States.DASH and not state == States.SLIDE and not state == States.SWINGING:
-		if is_on_floor():
-			# Moving
-			var input_dir = Input.get_vector("left", "right", "forward", "backward")
-			
-			var direction = (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 		
-			if direction:
-				velocity.x = direction.x * speed
-				velocity.z = direction.z * speed
-			else:
-				velocity.x = move_toward(velocity.x, 0, speed)
-				velocity.z = move_toward(velocity.z, 0, speed)
+	# Wall
+	if is_on_wall():
+		# walljump
+		if Input.is_action_just_pressed("jump"):
+			_set_state(States.WALLJUMPING)
+			velocity = get_wall_normal() * WALLJUMP_VELOCITY
+			velocity.y += JUMP_VELOCITY * 0.7
+		# wall run
+		if Input.is_action_pressed("forward") and Input.is_action_pressed("jump"):
+			_set_state(States.WALLRUNNING)
+		else:
+			_set_state(States.IDLE)
 			
+	if not state == States.DASH and not state == States.SLIDE and not state == States.SWINGING:
+	# movement
+		if is_on_floor():
+			var input_dir = Input.get_vector("left", "right", "forward", "backward")
+			var direction = (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
+			
+			if direction:
+				var horizontal_velocity = Vector2(velocity.x, velocity.z)
+				var target_velocity = Vector2(direction.x, direction.z) * speed
+
+				horizontal_velocity = horizontal_velocity.move_toward(target_velocity, ACCELERATION * speed)
+
+				velocity.x = horizontal_velocity.x
+				velocity.z = horizontal_velocity.y
 		else:
 			var input_dir = Input.get_vector("left", "right", "forward", "backward")
-			
 			var direction = (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 
 			if direction:
-				velocity.x += direction.x * delta 
-				velocity.z += direction.z * delta
+				var horizontal_velocity = Vector2(velocity.x, velocity.z)
+				var target_velocity = Vector2(direction.x, direction.z) * speed
+
+				horizontal_velocity = horizontal_velocity.move_toward(target_velocity, ACCELERATION * speed)
+
+				velocity.x = horizontal_velocity.x
+				velocity.z = horizontal_velocity.y
 		
 		
 	move_and_slide()
