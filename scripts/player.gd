@@ -31,9 +31,12 @@ enum States {IDLE, SPRINTING, WALKING, JUMPING, FALLING, SWINGING, SLIDE, DASH, 
 
 @export_category("walljump")
 @export var WALLJUMP_VELOCITY : float
+@export var WALLFUMP_LOCK_TIMER : float
 
 @export_category("wallrun")
 @export var WALLRUN_GRAVITY : float
+@export var TEND_VALUE : float
+@export var TEND_SPEED : float
 
 @export_category("camera-controller")
 @export var MOUSE_SENSITIVITY : float 
@@ -57,7 +60,8 @@ var jump : int
 var jump_count : int
 var swing_point = Vector3.ZERO
 var immediate_mesh := ImmediateMesh.new()
-
+var wall_jump_lock_timer := 0.0
+var tended = false
 
 # Get the gravity from the project settings to be synced with RigidBody nodes.
 var gravity = ProjectSettings.get_setting("physics/3d/default_gravity")
@@ -77,6 +81,7 @@ func _set_state(new_state:States):
 	# wallrun
 	if previous_state == States.WALLRUNNING:
 		gravity = ProjectSettings.get_setting("physics/3d/default_gravity")
+		_tend_camera("normal")
 		
 	if  state == States.WALLRUNNING:
 		gravity = WALLRUN_GRAVITY
@@ -115,6 +120,25 @@ func _draw_rope(start: Vector3, end: Vector3):
 	var dist = self.global_position.distance_to(swing_point)
 	rope.look_at(swing_point)
 	rope.scale = Vector3(1, 1, -dist)
+
+func _tend_camera(direction:String):
+	print(state)
+	if state == States.WALLRUNNING:
+		print("l/r")
+		var tween = create_tween()
+		tween.set_ease(Tween.EASE_IN_OUT)
+		tween.tween_callback(func(): tended = true)
+		if direction == "right":
+			tween.tween_property(CAMERA_CONTROLLER, "rotation:z", TEND_VALUE, TEND_SPEED)
+		elif direction == "left":
+			tween.tween_property(CAMERA_CONTROLLER, "rotation:z", -TEND_VALUE, TEND_SPEED)
+	if not state == States.WALLRUNNING and direction == "normal":
+		print("normal")
+		var tween = create_tween()
+		tween.set_ease(Tween.EASE_IN_OUT)
+		tween.tween_callback(func(): tended = false)
+		tween.tween_property(CAMERA_CONTROLLER, "rotation:z", 0, TEND_SPEED)
+	
 
 func _start_slide():
 	_set_state(States.SLIDE)
@@ -168,6 +192,9 @@ func _ready() -> void:
 	
 
 func _physics_process(delta):
+	if wall_jump_lock_timer > 0.0:
+		wall_jump_lock_timer -= delta
+	
 	var friction_force = velocity * FRICTION * delta
 	velocity -= friction_force
 	
@@ -178,13 +205,13 @@ func _physics_process(delta):
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	else:
-		if not state == States.DASH and not state == States.SLIDE:
+		if not state in [ States.DASH, States.SLIDE, States.WALLRUNNING ]:
 			_set_state(States.IDLE)
 	
 	# sprinting
-	if Input.is_action_pressed("sprint") and not state == States.SWINGING and not state == States.SLIDE:
+	if Input.is_action_pressed("sprint") and not state in [ States.SWINGING, States.SLIDE ]:
 		_set_state(States.SPRINTING)
-	elif Input.is_action_just_released("sprint") and not state == States.SWINGING and not state == States.SLIDE:
+	elif Input.is_action_just_released("sprint") and not state in [ States.SWINGING, States.SLIDE ]:
 		_set_state(States.WALKING)
 		
 		
@@ -268,14 +295,21 @@ func _physics_process(delta):
 		if Input.is_action_just_pressed("jump"):
 			_set_state(States.WALLJUMPING)
 			velocity = get_wall_normal() * WALLJUMP_VELOCITY
-			velocity.y += JUMP_VELOCITY * 0.7
+			velocity.y += JUMP_VELOCITY * 1
 		# wall run
-		if Input.is_action_pressed("forward") and Input.is_action_pressed("jump"):
+		if Input.is_action_pressed("forward") and not is_on_floor():
 			_set_state(States.WALLRUNNING)
 		else:
 			_set_state(States.IDLE)
 			
-	if not state == States.DASH and not state == States.SLIDE and not state == States.SWINGING:
+	if state == States.WALLRUNNING:
+		var normal = get_wall_normal()
+		if normal.x > 0:
+			_tend_camera("left")
+		elif normal.x < 0:
+			_tend_camera("right")
+			
+	if not state in [ States.DASH, States.SLIDE, States.SWINGING ]:
 	# movement
 		if is_on_floor():
 			var input_dir = Input.get_vector("left", "right", "forward", "backward")
@@ -301,7 +335,6 @@ func _physics_process(delta):
 
 				velocity.x = horizontal_velocity.x
 				velocity.z = horizontal_velocity.y
-		
 		
 	move_and_slide()
 
