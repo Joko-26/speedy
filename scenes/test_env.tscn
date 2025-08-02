@@ -1,6 +1,7 @@
-[gd_scene load_steps=17 format=3 uid="uid://cox7y3rxcs32l"]
+[gd_scene load_steps=18 format=3 uid="uid://cox7y3rxcs32l"]
 
 [ext_resource type="PackedScene" uid="uid://crc8i48xbm0ki" path="res://scenes/player.tscn" id="2_kyn1l"]
+[ext_resource type="Resource" uid="uid://dtldyffdmh6w4" path="res://resources/player/test_player.tres" id="2_lfx8k"]
 [ext_resource type="Material" uid="uid://bi3dri55ryv4j" path="res://materials/test_env_mat.tres" id="2_po6i2"]
 [ext_resource type="Texture2D" uid="uid://c21338qsy6kd4" path="res://textures/Green/texture_09.png" id="3_po6i2"]
 [ext_resource type="Material" uid="uid://dwy3lj5w2smtt" path="res://shader/cel/shader_mat.tres" id="4_wpndf"]
@@ -75,6 +76,7 @@ environment = SubResource("Environment_lfx8k")
 
 [node name="player" parent="." instance=ExtResource("2_kyn1l")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.69446, 0)
+player_stats = ExtResource("2_lfx8k")
 
 [node name="map" type="Node3D" parent="."]
 
