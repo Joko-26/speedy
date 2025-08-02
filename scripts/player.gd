@@ -1,49 +1,11 @@
 extends CharacterBody3D
 
+class_name Player
+
 enum States {IDLE, SPRINTING, WALKING, JUMPING, FALLING, SWINGING, SLIDE, DASH, WALLJUMPING, WALLRUNNING}
 
-@export_category("walk")
-@export var SPEED : float
-@export var SPRINT_SPEED : float
-@export var FRICTION : float
-@export var AIR_SPEED_FACTOR : float
-@export var ACCELERATION : float
-
-@export_category("dash")
-@export var DASH_VELOCITY : float
-@export var DASH_DURATION : float
-
-@export_category("slide")
-@export var SLIDE_DURATION = 20.0
-@export var SLIDE_SPEED = 14.0
-@export var SLIDE_FRICTION = 6.0
-@export var CROUCH_HEIGHT = 1.0
-@export var STAND_HEIGHT = 1.8
-
-@export_category("swing")
-@export var SWING_FORCE : float
-@export var SWING_DAMPING : float
-@export var MAX_SWING_DISTANCE : float
-
-@export_category("jump")
-@export var JUMP_VELOCITY : float
-@export var MAX_JUMPS : int
-
-@export_category("walljump")
-@export var WALLJUMP_VELOCITY : float
-@export var WALLFUMP_LOCK_TIMER : float
-
-@export_category("wallrun")
-@export var WALLRUN_GRAVITY : float
-@export var TEND_VALUE : float
-@export var TEND_SPEED : float
-
-@export_category("camera-controller")
-@export var MOUSE_SENSITIVITY : float 
-@export var TILT_LOWER_LIMIT := deg_to_rad(-90.0)
-@export var TILT_UPPER_LIMIT := deg_to_rad(90.0)
+@export var player_stats : PlayerStats
 @export var CAMERA_CONTROLLER : Camera3D
-
 
 @onready var rope = $Rope
 
@@ -61,30 +23,45 @@ var jump_count : int
 var swing_point = Vector3.ZERO
 var immediate_mesh := ImmediateMesh.new()
 var wall_jump_lock_timer := 0.0
-var tended = false
+var last_tend_direction: String = "normal"
 
 # Get the gravity from the project settings to be synced with RigidBody nodes.
 var gravity = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 func _set_state(new_state:States):
 	var previous_state := state
+	if previous_state == new_state:
+		return
+
 	state = new_state
 	
 	# sprint
 	if previous_state == States.SPRINTING:
-		speed = SPEED
-		jump = JUMP_VELOCITY
+		speed = player_stats.SPEED
+		jump = player_stats.JUMP_VELOCITY
 		
 	if  state == States.SPRINTING:
-		speed = SPRINT_SPEED
+		speed = player_stats.SPRINT_SPEED
 		
 	# wallrun
 	if previous_state == States.WALLRUNNING:
 		gravity = ProjectSettings.get_setting("physics/3d/default_gravity")
-		_tend_camera("normal")
+		if not last_tend_direction == "normal":
+			_tend_camera("normal")
+			last_tend_direction = "normal"
 		
 	if  state == States.WALLRUNNING:
-		gravity = WALLRUN_GRAVITY
+		gravity = player_stats.WALLRUN_GRAVITY
+		var normal = get_wall_normal()
+		var direction = "normal"
+		if normal.x > -0.1 and normal.y < 0.1:
+			direction = "left"
+		elif normal.x < 0.1 and normal.y > -0.1:
+			direction = "right"
+			
+		if not direction == last_tend_direction:
+			_tend_camera(direction)
+			last_tend_direction = direction 
 
 
 func _attack() -> void:
@@ -101,7 +78,7 @@ func _shoot_web():
 	#get params
 	var space = get_world_3d().direct_space_state
 	var from = CAMERA_CONTROLLER.global_position
-	var to = from + CAMERA_CONTROLLER.global_transform.basis.z * -MAX_SWING_DISTANCE
+	var to = from + CAMERA_CONTROLLER.global_transform.basis.z * -player_stats.MAX_SWING_DISTANCE
 	
 	# create ray
 	var params = PhysicsRayQueryParameters3D.new()
@@ -111,7 +88,7 @@ func _shoot_web():
 	var result = space.intersect_ray(params)
 
 	# check if swinging is possible
-	if result and result.position.distance_to(global_position) <= MAX_SWING_DISTANCE:
+	if result and result.position.distance_to(global_position) <= player_stats.MAX_SWING_DISTANCE:
 		_set_state(States.SWINGING)
 		swing_point = result.position
 
@@ -122,43 +99,36 @@ func _draw_rope(start: Vector3, end: Vector3):
 	rope.scale = Vector3(1, 1, -dist)
 
 func _tend_camera(direction:String):
-	print(state)
-	if state == States.WALLRUNNING:
-		print("l/r")
-		var tween = create_tween()
-		tween.set_ease(Tween.EASE_IN_OUT)
-		tween.tween_callback(func(): tended = true)
-		if direction == "right":
-			tween.tween_property(CAMERA_CONTROLLER, "rotation:z", TEND_VALUE, TEND_SPEED)
-		elif direction == "left":
-			tween.tween_property(CAMERA_CONTROLLER, "rotation:z", -TEND_VALUE, TEND_SPEED)
-	if not state == States.WALLRUNNING and direction == "normal":
-		print("normal")
-		var tween = create_tween()
-		tween.set_ease(Tween.EASE_IN_OUT)
-		tween.tween_callback(func(): tended = false)
-		tween.tween_property(CAMERA_CONTROLLER, "rotation:z", 0, TEND_SPEED)
+	print("a")
+	var tween = create_tween()
+	tween.set_ease(Tween.EASE_IN_OUT)
+	if direction == "right":
+		tween.tween_property(CAMERA_CONTROLLER, "rotation:z", deg_to_rad(player_stats.TEND_VALUE), player_stats.TEND_SPEED)
+	elif direction == "left":
+			tween.tween_property(CAMERA_CONTROLLER, "rotation:z", deg_to_rad(-player_stats.TEND_VALUE), player_stats.TEND_SPEED)
+	elif direction == "normal":
+		tween.tween_property(CAMERA_CONTROLLER, "rotation:z", 0, player_stats.TEND_SPEED)
 	
 
 func _start_slide():
 	_set_state(States.SLIDE)
 	
-	$CollisionShape3D.shape.height = CROUCH_HEIGHT
-	$hitbox/CollisionShape3D.shape.height = CROUCH_HEIGHT
+	$CollisionShape3D.shape.height = player_stats.CROUCH_HEIGHT
+	$hitbox/CollisionShape3D.shape.height = player_stats.CROUCH_HEIGHT
 	
 func _stop_slide():
 	_set_state(States.IDLE)
-	$CollisionShape3D.shape.height = STAND_HEIGHT
-	$hitbox/CollisionShape3D.shape.height = STAND_HEIGHT
+	$CollisionShape3D.shape.height = player_stats.STAND_HEIGHT
+	$hitbox/CollisionShape3D.shape.height = player_stats.STAND_HEIGHT
 	
 	var move_dir = Vector3(velocity.x, 0, velocity.z).normalized()
-	velocity = move_dir * SLIDE_SPEED
+	velocity = move_dir * player_stats.SLIDE_SPEED
 
 func _unhandled_input(event: InputEvent) -> void:
 	_mouse_input = event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED
 	if _mouse_input:
-		_rotation_input = -event.relative.x * MOUSE_SENSITIVITY
-		_tilt_input = -event.relative.y * MOUSE_SENSITIVITY
+		_rotation_input = -event.relative.x * player_stats.MOUSE_SENSITIVITY
+		_tilt_input = -event.relative.y * player_stats.MOUSE_SENSITIVITY
 
 func _input(event):
 	# exit
@@ -169,7 +139,7 @@ func _update_camera(delta):
 	
 	# Rotates camera using euler rotation
 	_mouse_rotation.x += _tilt_input * delta
-	_mouse_rotation.x = clamp(_mouse_rotation.x, TILT_LOWER_LIMIT, TILT_UPPER_LIMIT)
+	_mouse_rotation.x = clamp(_mouse_rotation.x, player_stats.TILT_LOWER_LIMIT, player_stats.TILT_UPPER_LIMIT)
 	_mouse_rotation.y += _rotation_input * delta
 	
 	_player_rotation = Vector3(0.0,_mouse_rotation.y,0.0)
@@ -178,14 +148,14 @@ func _update_camera(delta):
 	CAMERA_CONTROLLER.transform.basis = Basis.from_euler(_camera_rotation)
 	global_transform.basis = Basis.from_euler(_player_rotation)
 	
-	CAMERA_CONTROLLER.rotation.z = 0.0
+	# CAMERA_CONTROLLER.rotation.z = 0.0
 
 	_rotation_input = 0.0
 	_tilt_input = 0.0
 	
 func _ready() -> void:
-	speed = SPEED
-	jump = JUMP_VELOCITY
+	speed = player_stats.SPEED
+	jump = player_stats.JUMP_VELOCITY
 	# Get mouse input
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	rope.visible = false
@@ -194,8 +164,11 @@ func _ready() -> void:
 func _physics_process(delta):
 	if wall_jump_lock_timer > 0.0:
 		wall_jump_lock_timer -= delta
+		
+	var normal = get_wall_normal()
+	$HUD/normal.text = str(normal)
 	
-	var friction_force = velocity * FRICTION * delta
+	var friction_force = velocity * player_stats.FRICTION * delta
 	velocity -= friction_force
 	
 	# Update camera movement based on mouse movement
@@ -223,7 +196,7 @@ func _physics_process(delta):
 			_set_state(States.JUMPING)
 
 		if not is_on_floor():
-			if jump_count <= MAX_JUMPS:
+			if jump_count <= player_stats.MAX_JUMPS:
 				jump_count += 1
 				velocity.y = jump
 				_set_state(States.JUMPING)
@@ -238,13 +211,13 @@ func _physics_process(delta):
 		var slope_angle = rad_to_deg(acos(floor_normal.dot(Vector3.UP)))
 		if slope_angle > -80.0:
 			if slope_angle > 1.0:
-				var slide_friction_force = velocity * SLIDE_FRICTION * delta
+				var slide_friction_force = velocity * player_stats.SLIDE_FRICTION * delta
 				velocity -= slide_friction_force * (slope_angle / 100)
 			else:
-				var slide_friction_force = velocity * SLIDE_FRICTION * delta
+				var slide_friction_force = velocity * player_stats.SLIDE_FRICTION * delta
 				velocity -= slide_friction_force
 		
-			if velocity.length() < SLIDE_DURATION:
+			if velocity.length() < player_stats.SLIDE_DURATION:
 				_stop_slide()
 		else:
 			_stop_slide()
@@ -265,10 +238,10 @@ func _physics_process(delta):
 			var direction_to_hook = to_hook.normalized()
 
 			# Simulate spring pull force toward swing point
-			var force = direction_to_hook * SWING_FORCE
+			var force = direction_to_hook * player_stats.SWING_FORCE
 
 			# Optional damping (reduces jitter)
-			var damping = -velocity.normalized() * SWING_DAMPING
+			var damping = -velocity.normalized() * player_stats.SWING_DAMPING
 
 			velocity += (force + damping) * delta
 			
@@ -282,32 +255,28 @@ func _physics_process(delta):
 	
 	# Dash
 	if Input.is_action_just_pressed("dash"):
-		$dash.wait_time = DASH_DURATION
+		$dash.wait_time = player_stats.DASH_DURATION
 		$dash.start()
 		_set_state(States.DASH)
 		var direction = (transform.basis * Vector3(0.0, 0, -1.0)).normalized()
-		velocity.x = direction.x * DASH_VELOCITY
-		velocity.z = direction.z * DASH_VELOCITY
+		velocity.x = direction.x * player_stats.DASH_VELOCITY
+		velocity.z = direction.z * player_stats.DASH_VELOCITY
 		
 	# Wall
 	if is_on_wall():
 		# walljump
 		if Input.is_action_just_pressed("jump"):
 			_set_state(States.WALLJUMPING)
-			velocity = get_wall_normal() * WALLJUMP_VELOCITY
-			velocity.y += JUMP_VELOCITY * 1
+			velocity = get_wall_normal() * player_stats.WALLJUMP_VELOCITY
+			velocity.y += player_stats.JUMP_VELOCITY * 1
 		# wall run
-		if Input.is_action_pressed("forward") and not is_on_floor():
-			_set_state(States.WALLRUNNING)
+	if is_on_wall() and not is_on_floor():
+		if Input.is_action_pressed("forward"):
+			if state != States.WALLRUNNING:
+				_set_state(States.WALLRUNNING)
 		else:
-			_set_state(States.IDLE)
-			
-	if state == States.WALLRUNNING:
-		var normal = get_wall_normal()
-		if normal.x > 0:
-			_tend_camera("left")
-		elif normal.x < 0:
-			_tend_camera("right")
+			if state == States.WALLRUNNING:
+				_set_state(States.IDLE)
 			
 	if not state in [ States.DASH, States.SLIDE, States.SWINGING ]:
 	# movement
@@ -319,7 +288,7 @@ func _physics_process(delta):
 				var horizontal_velocity = Vector2(velocity.x, velocity.z)
 				var target_velocity = Vector2(direction.x, direction.z) * speed
 
-				horizontal_velocity = horizontal_velocity.move_toward(target_velocity, ACCELERATION * speed)
+				horizontal_velocity = horizontal_velocity.move_toward(target_velocity, player_stats.ACCELERATION * speed)
 
 				velocity.x = horizontal_velocity.x
 				velocity.z = horizontal_velocity.y
@@ -331,7 +300,7 @@ func _physics_process(delta):
 				var horizontal_velocity = Vector2(velocity.x, velocity.z)
 				var target_velocity = Vector2(direction.x, direction.z) * speed
 
-				horizontal_velocity = horizontal_velocity.move_toward(target_velocity, ACCELERATION * speed)
+				horizontal_velocity = horizontal_velocity.move_toward(target_velocity, player_stats.ACCELERATION * speed)
 
 				velocity.x = horizontal_velocity.x
 				velocity.z = horizontal_velocity.y

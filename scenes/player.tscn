@@ -19,11 +19,29 @@ metallic_specular = 1.0
 script = ExtResource("1_bexej")
 SPEED = 50.0
 SPRINT_SPEED = 60.0
+FRICTION = null
+AIR_SPEED_FACTOR = null
+ACCELERATION = null
 DASH_VELOCITY = 100.0
+DASH_DURATION = null
+SLIDE_DURATION = null
+SLIDE_SPEED = null
+SLIDE_FRICTION = null
+CROUCH_HEIGHT = null
 STAND_HEIGHT = 2.0
+SWING_FORCE = null
+SWING_DAMPING = null
+MAX_SWING_DISTANCE = null
 JUMP_VELOCITY = 5.0
 MAX_JUMPS = 2
+WALLJUMP_VELOCITY = null
+WALLFUMP_LOCK_TIMER = null
+WALLRUN_GRAVITY = null
+TEND_VALUE = null
+TEND_SPEED = null
 MOUSE_SENSITIVITY = 0.5
+TILT_LOWER_LIMIT = null
+TILT_UPPER_LIMIT = null
 CAMERA_CONTROLLER = NodePath("cameraController/Camera3D")
 
 [node name="Rope" parent="." instance=ExtResource("2_qhqgy")]
@@ -57,6 +75,13 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("4_hcdxn")
 CIRCLE_THICKNESS = 3.0
+
+[node name="normal" type="Label" parent="HUD"]
+offset_left = 25.0
+offset_top = 30.0
+offset_right = 65.0
+offset_bottom = 53.0
+text = "normal"
 
 [node name="dash" type="Timer" parent="."]
 

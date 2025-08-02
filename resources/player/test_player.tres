@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="PlayerStats" load_steps=2 format=3 uid="uid://dtldyffdmh6w4"]
+
+[ext_resource type="Script" uid="uid://cxooaxssgofd1" path="res://scripts/player_stats.gd" id="1_aogb6"]
+
+[resource]
+script = ExtResource("1_aogb6")
+SPEED = 100.0
+SPRINT_SPEED = 120.0
+FRICTION = 0.6
+AIR_SPEED_FACTOR = 0.1
+ACCELERATION = 0.01
+DASH_VELOCITY = 0.2
+DASH_DURATION = 15.0
+SLIDE_DURATION = null
+SLIDE_SPEED = null
+SLIDE_FRICTION = null
+CROUCH_HEIGHT = null
+STAND_HEIGHT = null
+SWING_FORCE = null
+SWING_DAMPING = null
+MAX_SWING_DISTANCE = null
+JUMP_VELOCITY = null
+MAX_JUMPS = null
+WALLJUMP_VELOCITY = null
+WALLFUMP_LOCK_TIMER = null
+WALLRUN_GRAVITY = null
+TEND_VALUE = null
+TEND_SPEED = null
+MOUSE_SENSITIVITY = null
+TILT_LOWER_LIMIT = null
+TILT_UPPER_LIMIT = null
+metadata/_custom_type_script = "uid://cxooaxssgofd1"
