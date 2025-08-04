@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="PlayerStats" load_steps=2 format=3 uid="uid://crccx07jqpmd"]
+
+[ext_resource type="Script" uid="uid://cxooaxssgofd1" path="res://scripts/player_stats.gd" id="1_7cyec"]
+
+[resource]
+script = ExtResource("1_7cyec")
+SPEED = 100.0
+SPRINT_SPEED = 120.0
+FRICTION = 0.6
+AIR_SPEED_FACTOR = 0.1
+ACCELERATION = 0.01
+DASH_VELOCITY = 50.0
+DASH_DURATION = 15.0
+SLIDE_DURATION = 15.0
+SLIDE_SPEED = 14.0
+SLIDE_FRICTION = 1.0
+CROUCH_HEIGHT = 1.0
+STAND_HEIGHT = 1.8
+CAMERA_MOVE_TIME = 1.0
+SWING_FORCE = 40.0
+SWING_DAMPING = 0.0
+MAX_SWING_DISTANCE = 500.0
+JUMP_VELOCITY = 20.0
+MAX_JUMPS = 3
+WALLJUMP_VELOCITY = 10.0
+WALLFUMP_LOCK_TIMER = 5.0
+WALLRUN_GRAVITY = 10.0
+TEND_VALUE = 20.0
+TEND_SPEED = 0.5
+MOUSE_SENSITIVITY = 0.5
+TILT_LOWER_LIMIT = -1.5708
+TILT_UPPER_LIMIT = 1.5708
+metadata/_custom_type_script = "uid://cxooaxssgofd1"

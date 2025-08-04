@@ -10,7 +10,7 @@ class_name PlayerStats
 @export var ACCELERATION = 0.01
 
 @export_category("dash")
-@export var DASH_VELOCITY = 0.2
+@export var DASH_VELOCITY = 70.0
 @export var DASH_DURATION = 15.0
 
 @export_category("slide")
@@ -19,6 +19,9 @@ class_name PlayerStats
 @export var SLIDE_FRICTION = 1.0
 @export var CROUCH_HEIGHT = 1.0
 @export var STAND_HEIGHT = 1.8
+@export var CAMERA_CROUCH_HEIGHT = -0.5
+@export var CAMERA_STAND_HEIGHT = 0.0
+@export var CAMERA_MOVE_TIME = 1.0
 
 @export_category("swing")
 @export var SWING_FORCE = 40.0
@@ -26,7 +29,7 @@ class_name PlayerStats
 @export var MAX_SWING_DISTANCE = 500.0
 
 @export_category("jump")
-@export var JUMP_VELOCITY = 10.0
+@export var JUMP_VELOCITY = 20.0
 @export var MAX_JUMPS = 3
 
 @export_category("walljump")
@@ -39,6 +42,6 @@ class_name PlayerStats
 @export var TEND_SPEED = 1.0
 
 @export_category("camera-controller")
-@export var MOUSE_SENSITIVITY = 20.0
+@export var MOUSE_SENSITIVITY = 0.5
 @export var TILT_LOWER_LIMIT := deg_to_rad(-90.0)
 @export var TILT_UPPER_LIMIT := deg_to_rad(90.0)

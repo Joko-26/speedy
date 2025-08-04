@@ -73,6 +73,12 @@ swing={
 ]
 }
 
+[layer_names]
+
+3d_physics/layer_1="wall"
+3d_physics/layer_2="player"
+3d_physics/layer_3="l/r"
+
 [physics]
 
 3d/physics_engine="Jolt Physics"

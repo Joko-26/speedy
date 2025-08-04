@@ -22,7 +22,7 @@ var circle_color := Color.RED
 func _check_swing():
 	var space = PLAYER.get_world_3d().direct_space_state
 	var from = CAMERA_CONTROLLER.global_position
-	var to = from + CAMERA_CONTROLLER.global_transform.basis.z * -PLAYER.MAX_SWING_DISTANCE
+	var to = from + CAMERA_CONTROLLER.global_transform.basis.z * -PLAYER.player_stats.MAX_SWING_DISTANCE
 	
 	# create ray
 	var params = PhysicsRayQueryParameters3D.new()
@@ -32,7 +32,7 @@ func _check_swing():
 	var result = space.intersect_ray(params)
 
 	# check if swinging is possible
-	if result and result.position.distance_to(PLAYER.global_position) <= PLAYER.MAX_SWING_DISTANCE:
+	if result and result.position.distance_to(PLAYER.global_position) <= PLAYER.player_stats.MAX_SWING_DISTANCE:
 		circle_color = Color.GREEN
 	else:
 		circle_color = Color.RED 
