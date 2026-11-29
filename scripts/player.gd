@@ -116,7 +116,6 @@ func _draw_rope(start: Vector3, end: Vector3):
 	rope.scale = Vector3(1, 1, -dist)
 
 func _tend_camera(direction:String):
-	print(direction)
 	var tween = create_tween()
 	tween.set_ease(Tween.EASE_IN_OUT)
 	if direction == "right":
@@ -198,7 +197,7 @@ func _physics_process(delta):
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	else:
-		if not state in [States.SLIDE, States.WALLRUNNING ]:
+		if not state in [States.SLIDE, States.WALLRUNNING , States.WALLJUMPING]:
 			_set_state(States.IDLE)
 	
 	# sprinting
