@@ -1,10 +1,12 @@
-[gd_scene load_steps=18 format=3 uid="uid://cox7y3rxcs32l"]
+[gd_scene format=3 uid="uid://cox7y3rxcs32l"]
 
 [ext_resource type="PackedScene" uid="uid://crc8i48xbm0ki" path="res://scenes/player.tscn" id="2_kyn1l"]
 [ext_resource type="Resource" uid="uid://crccx07jqpmd" path="res://resources/player/player_test.tres" id="2_lfx8k"]
 [ext_resource type="Material" uid="uid://bi3dri55ryv4j" path="res://materials/test_env_mat.tres" id="2_po6i2"]
 [ext_resource type="Texture2D" uid="uid://c21338qsy6kd4" path="res://textures/Green/texture_09.png" id="3_po6i2"]
 [ext_resource type="Material" uid="uid://dwy3lj5w2smtt" path="res://shader/cel/shader_mat.tres" id="4_wpndf"]
+[ext_resource type="Shader" uid="uid://crphfc7woalmi" path="res://shader/cel/outline.gdshader" id="6_yltuv"]
+[ext_resource type="Shader" uid="uid://dlt0dbfmm5bby" path="res://shader/cel/cel-shader-base.gdshader" id="7_50qfi"]
 
 [sub_resource type="Gradient" id="Gradient_po6i2"]
 offsets = PackedFloat32Array(0, 0.483051, 1)
@@ -55,7 +57,9 @@ size = Vector3(488.466, 1, 366.165)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wpndf"]
 next_pass = ExtResource("4_wpndf")
 albedo_texture = ExtResource("3_po6i2")
-uv1_scale = Vector3(50, 50, 50)
+uv1_scale = Vector3(6.23, 6.23, 6.23)
+grow_amount = 1.091
+proximity_fade_distance = 0.01
 
 [sub_resource type="BoxMesh" id="BoxMesh_wpndf"]
 material = SubResource("StandardMaterial3D_wpndf")
@@ -63,187 +67,269 @@ material = SubResource("StandardMaterial3D_wpndf")
 [sub_resource type="BoxShape3D" id="BoxShape3D_lfx8k"]
 size = Vector3(9.72937, 7.9971, 7.56302)
 
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_u72b4"]
+load_path = "res://.godot/imported/texture_09.png-f959d34a0295217848af88cdf7fa1eb8.s3tc.ctex"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_douh2"]
+render_priority = 0
+shader = ExtResource("6_yltuv")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_faimo"]
+render_priority = 0
+next_pass = SubResource("ShaderMaterial_douh2")
+shader = ExtResource("7_50qfi")
+shader_parameter/color = Color(0.7, 0.12, 0.86, 1)
+shader_parameter/specular = Color(0.3, 0.3, 0.3, 0.5)
+shader_parameter/fresnel = Color(0.2, 0.2, 0.2, 0.3)
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/uv_offset = Vector2(0, 0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_31nng"]
+next_pass = SubResource("ShaderMaterial_faimo")
+albedo_texture = SubResource("CompressedTexture2D_u72b4")
+uv1_scale = Vector3(13.6, 13.6, 13.6)
+uv1_offset = Vector3(0, -0.47, 0)
+grow_amount = 1.091
+proximity_fade_distance = 0.01
+
+[sub_resource type="BoxMesh" id="BoxMesh_j17jy"]
+material = SubResource("StandardMaterial3D_31nng")
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_ujyi7"]
+load_path = "res://.godot/imported/texture_09.png-f959d34a0295217848af88cdf7fa1eb8.s3tc.ctex"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wn1dk"]
+render_priority = 0
+shader = ExtResource("6_yltuv")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_8ineh"]
+render_priority = 0
+next_pass = SubResource("ShaderMaterial_wn1dk")
+shader = ExtResource("7_50qfi")
+shader_parameter/color = Color(0.7, 0.12, 0.86, 1)
+shader_parameter/specular = Color(0.3, 0.3, 0.3, 0.5)
+shader_parameter/fresnel = Color(0.2, 0.2, 0.2, 0.3)
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/uv_offset = Vector2(0, 0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yf2fk"]
+next_pass = SubResource("ShaderMaterial_8ineh")
+albedo_texture = SubResource("CompressedTexture2D_ujyi7")
+uv1_scale = Vector3(6.23, 6.23, 6.23)
+grow_amount = 1.091
+proximity_fade_distance = 0.01
+
+[sub_resource type="BoxMesh" id="BoxMesh_fgyt0"]
+material = SubResource("StandardMaterial3D_yf2fk")
+
 [sub_resource type="BoxShape3D" id="BoxShape3D_wpndf"]
 size = Vector3(70.7849, 26.3638, 3.24171)
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_sx0ap"]
+load_path = "res://.godot/imported/texture_09.png-f959d34a0295217848af88cdf7fa1eb8.s3tc.ctex"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mgaop"]
+render_priority = 0
+shader = ExtResource("6_yltuv")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_001sm"]
+render_priority = 0
+next_pass = SubResource("ShaderMaterial_mgaop")
+shader = ExtResource("7_50qfi")
+shader_parameter/color = Color(0.7, 0.12, 0.86, 1)
+shader_parameter/specular = Color(0.3, 0.3, 0.3, 0.5)
+shader_parameter/fresnel = Color(0.2, 0.2, 0.2, 0.3)
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/uv_offset = Vector2(0, 0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3evda"]
+next_pass = SubResource("ShaderMaterial_001sm")
+albedo_texture = SubResource("CompressedTexture2D_sx0ap")
+uv1_scale = Vector3(11.645, 11.645, 11.645)
+grow_amount = 1.091
+proximity_fade_distance = 0.01
+
+[sub_resource type="BoxMesh" id="BoxMesh_w1l63"]
+material = SubResource("StandardMaterial3D_3evda")
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_vswgr"]
 size = Vector3(111.558, 31.7842, 1.95338)
 
-[node name="test_env" type="Node3D"]
+[node name="test_env" type="Node3D" unique_id=878194080]
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1310936610]
 environment = SubResource("Environment_lfx8k")
 
-[node name="player" parent="." instance=ExtResource("2_kyn1l")]
+[node name="player" parent="." unique_id=1011336148 instance=ExtResource("2_kyn1l")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.69446, 0)
 collision_layer = 1
 collision_mask = 2
 player_stats = ExtResource("2_lfx8k")
 
-[node name="map" type="Node3D" parent="."]
+[node name="map" type="Node3D" parent="." unique_id=827991481]
 
-[node name="StaticBody3D" type="StaticBody3D" parent="map"]
+[node name="StaticBody3D" type="StaticBody3D" parent="map" unique_id=1654795874]
 collision_layer = 2
 collision_mask = 3
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="map/StaticBody3D"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="map/StaticBody3D" unique_id=1519589068]
 transform = Transform3D(0.884891, 0, 0, 0, 0.884891, 0, 0, 0, 0.884891, 0.887268, 0, 0.494327)
 shape = SubResource("BoxShape3D_kyn1l")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="map/StaticBody3D"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="map/StaticBody3D" unique_id=2021635604]
 transform = Transform3D(433.379, 0, 0, 0, 1, 0, 0, 0, 324.699, 0.0593109, 0.173199, -0.374634)
 mesh = SubResource("BoxMesh_po6i2")
 surface_material_override/0 = ExtResource("2_po6i2")
 
-[node name="StaticBody3D2" type="StaticBody3D" parent="map"]
+[node name="StaticBody3D2" type="StaticBody3D" parent="map" unique_id=489020638]
 transform = Transform3D(0.852467, 0, -0.522781, 0, 1, 0, 0.522781, 0, 0.852467, -83.0624, 4.53992, -60.7811)
 collision_layer = 2
 collision_mask = 3
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="map/StaticBody3D2"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="map/StaticBody3D2" unique_id=249573503]
 transform = Transform3D(-9.74602, 0, 0, 0, 8.01728, 0, 0, 0, 7.59008, 0, 0, 0)
 mesh = SubResource("BoxMesh_wpndf")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="map/StaticBody3D2"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="map/StaticBody3D2" unique_id=1230180206]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0421753, -0.0103302, 0.0154762)
 shape = SubResource("BoxShape3D_lfx8k")
 
-[node name="StaticBody3D3" type="StaticBody3D" parent="map"]
+[node name="StaticBody3D3" type="StaticBody3D" parent="map" unique_id=1645002931]
 transform = Transform3D(0.852467, 0, -0.522781, 0, 1, 0, 0.522781, 0, 0.852467, -44.5785, 4.53992, -60.7811)
 collision_layer = 2
 collision_mask = 3
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="map/StaticBody3D3"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="map/StaticBody3D3" unique_id=1444191042]
 transform = Transform3D(-9.74602, 0, 0, 0, 8.01728, 0, 0, 0, 7.59008, 0, 0, 0)
 mesh = SubResource("BoxMesh_wpndf")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="map/StaticBody3D3"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="map/StaticBody3D3" unique_id=465927514]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0830231, -0.0103302, 0.0154858)
 shape = SubResource("BoxShape3D_lfx8k")
 
-[node name="StaticBody3D4" type="StaticBody3D" parent="map"]
+[node name="StaticBody3D4" type="StaticBody3D" parent="map" unique_id=842229556]
 transform = Transform3D(0.453399, 0, -0.891307, 0, 1, 0, 0.891307, 0, 0.453399, -83.6112, 12.5248, -17.016)
 collision_layer = 2
 collision_mask = 3
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="map/StaticBody3D4"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="map/StaticBody3D4" unique_id=873445803]
 transform = Transform3D(-9.74603, 0, 4.76837e-07, 0, 8.01728, 0, 0, 0, 7.59008, 0, 0, 0)
 material_override = ExtResource("4_wpndf")
 mesh = SubResource("BoxMesh_wpndf")
 skeleton = NodePath("../../StaticBody3D4")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="map/StaticBody3D4"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="map/StaticBody3D4" unique_id=711297140]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0421753, -0.0103302, 0.0154762)
 shape = SubResource("BoxShape3D_lfx8k")
 
-[node name="StaticBody3D5" type="StaticBody3D" parent="map"]
+[node name="StaticBody3D5" type="StaticBody3D" parent="map" unique_id=1973034447]
 transform = Transform3D(0.852467, 0, -0.522781, 0, 1, 0, 0.522781, 0, 0.852467, -37.7442, 34.4818, -60.7811)
 collision_layer = 2
 collision_mask = 3
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="map/StaticBody3D5"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="map/StaticBody3D5" unique_id=1130021480]
 transform = Transform3D(-9.74602, 0, 0, 0, 8.01728, 0, 0, 0, 7.59008, 0, 0, 0)
 mesh = SubResource("BoxMesh_wpndf")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="map/StaticBody3D5"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="map/StaticBody3D5" unique_id=868677162]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0421753, -0.0103302, 0.0154762)
 shape = SubResource("BoxShape3D_lfx8k")
 
-[node name="StaticBody3D6" type="StaticBody3D" parent="map"]
+[node name="StaticBody3D6" type="StaticBody3D" parent="map" unique_id=1184737110]
 transform = Transform3D(0.852467, 0, -0.522781, 0, 1, 0, 0.522781, 0, 0.852467, -67.1822, 23.3435, -60.7811)
 collision_layer = 2
 collision_mask = 3
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="map/StaticBody3D6"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="map/StaticBody3D6" unique_id=546474741]
 transform = Transform3D(-9.74602, 0, 0, 0, 8.01728, 0, 0, 0, 7.59008, 0, 0, 0)
 mesh = SubResource("BoxMesh_wpndf")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="map/StaticBody3D6"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="map/StaticBody3D6" unique_id=531069702]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0421753, -0.0103302, 0.0154762)
 shape = SubResource("BoxShape3D_lfx8k")
 
-[node name="StaticBody3D7" type="StaticBody3D" parent="map"]
+[node name="StaticBody3D7" type="StaticBody3D" parent="map" unique_id=404555709]
 transform = Transform3D(0.852467, 0, -0.522781, 0, 1, 0, 0.522781, 0, 0.852467, -39.1079, 4.53992, -15.1222)
 collision_layer = 2
 collision_mask = 3
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="map/StaticBody3D7"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="map/StaticBody3D7" unique_id=1436835663]
 transform = Transform3D(-9.74602, 0, 0, 0, 8.01728, 0, 0, 0, 7.59008, 0, 0, 0)
 mesh = SubResource("BoxMesh_wpndf")
 skeleton = NodePath("../../StaticBody3D7")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="map/StaticBody3D7"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="map/StaticBody3D7" unique_id=1771285625]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0421753, -0.0103302, 0.0154762)
 shape = SubResource("BoxShape3D_lfx8k")
 
-[node name="ramp" type="Node3D" parent="map"]
+[node name="ramp" type="Node3D" parent="map" unique_id=2127736432]
 
-[node name="StaticBody3D7" type="StaticBody3D" parent="map/ramp"]
+[node name="StaticBody3D7" type="StaticBody3D" parent="map/ramp" unique_id=1080702631]
 transform = Transform3D(0.685247, -0.728311, 0, 0.728311, 0.685247, 0, 0, 0, 1, -5.38384, 1.50378, -15.1212)
 collision_layer = 2
 collision_mask = 3
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="map/ramp/StaticBody3D7"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="map/ramp/StaticBody3D7" unique_id=2057179236]
 transform = Transform3D(-9.74602, 0, 0, 0, 8.01728, 0, 0, 0, 7.59008, 0, 0, 0)
 mesh = SubResource("BoxMesh_wpndf")
 skeleton = NodePath("../../StaticBody3D7")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="map/ramp/StaticBody3D7"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="map/ramp/StaticBody3D7" unique_id=917821178]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0421753, -0.0103302, 0.0154762)
 shape = SubResource("BoxShape3D_lfx8k")
 
-[node name="StaticBody3D8" type="StaticBody3D" parent="map/ramp"]
+[node name="StaticBody3D8" type="StaticBody3D" parent="map/ramp" unique_id=526262606]
 transform = Transform3D(3.51591, 0, 0, 0, 1, 0, 0, 0, 1, 12.1512, 3.77336, -15.121)
 collision_layer = 2
 collision_mask = 3
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="map/ramp/StaticBody3D8"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="map/ramp/StaticBody3D8" unique_id=1574471691]
 transform = Transform3D(-9.74602, 0, 0, 0, 8.01728, 0, 0, 0, 7.59008, 0, 0, 0)
-mesh = SubResource("BoxMesh_wpndf")
+mesh = SubResource("BoxMesh_j17jy")
 skeleton = NodePath("../../StaticBody3D7")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="map/ramp/StaticBody3D8"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="map/ramp/StaticBody3D8" unique_id=727118981]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0421753, -0.0103302, 0.0154762)
 shape = SubResource("BoxShape3D_lfx8k")
 
-[node name="StaticBody3D9" type="StaticBody3D" parent="map/ramp"]
+[node name="StaticBody3D9" type="StaticBody3D" parent="map/ramp" unique_id=252449833]
 transform = Transform3D(1.80539, 0.439579, 0, -0.883553, 0.898204, 0, 0, 0, 1, 36.3282, -0.115699, -15.1217)
 collision_layer = 2
 collision_mask = 3
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="map/ramp/StaticBody3D9"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="map/ramp/StaticBody3D9" unique_id=1122084295]
 transform = Transform3D(-9.74602, 0, 0, 0, 8.01728, 0, 0, 0, 7.59008, 0, 0, 0)
 mesh = SubResource("BoxMesh_wpndf")
 skeleton = NodePath("../../StaticBody3D7")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="map/ramp/StaticBody3D9"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="map/ramp/StaticBody3D9" unique_id=1896801905]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0421753, -0.0103302, 0.0154762)
 shape = SubResource("BoxShape3D_lfx8k")
 
-[node name="StaticBody3D8" type="StaticBody3D" parent="map"]
+[node name="StaticBody3D8" type="StaticBody3D" parent="map" unique_id=580862695]
 transform = Transform3D(0.852467, 0, -0.522781, 0, 1, 0, 0.522781, 0, 0.852467, -39.1079, 4.53992, 58.2582)
 collision_layer = 2
 collision_mask = 3
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="map/StaticBody3D8"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="map/StaticBody3D8" unique_id=1775737884]
 transform = Transform3D(-71.3837, 0, 2.38419e-07, 0, 26.9545, 0, 0, 0, 3.38939, 0, 9.04539, 0)
-mesh = SubResource("BoxMesh_wpndf")
+mesh = SubResource("BoxMesh_fgyt0")
 skeleton = NodePath("../../StaticBody3D7")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="map/StaticBody3D8"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="map/StaticBody3D8" unique_id=871555194]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0814476, 9.17301, -0.0360794)
 shape = SubResource("BoxShape3D_wpndf")
 
-[node name="StaticBody3D9" type="StaticBody3D" parent="map"]
+[node name="StaticBody3D9" type="StaticBody3D" parent="map" unique_id=1283172136]
 transform = Transform3D(0.852467, 0, -0.522781, 0, 1, 0, 0.522781, 0, 0.852467, -39.1079, 4.53992, 28.9129)
 collision_layer = 2
 collision_mask = 3
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="map/StaticBody3D9"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="map/StaticBody3D9" unique_id=1685728180]
 transform = Transform3D(-111.546, 0, 1.19209e-07, 0, 36.7619, 0, -1.52588e-05, 0, 2.02262, 3.79799, 9.3523, 4.2319)
-mesh = SubResource("BoxMesh_wpndf")
+mesh = SubResource("BoxMesh_w1l63")
 skeleton = NodePath("../../StaticBody3D7")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="map/StaticBody3D9"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="map/StaticBody3D9" unique_id=1039524123]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.97928, 11.7895, 4.30408)
 shape = SubResource("BoxShape3D_vswgr")

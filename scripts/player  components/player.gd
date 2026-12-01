@@ -31,24 +31,12 @@ var current_velocity : float
 # Get the gravity from the project settings to be synced with RigidBody nodes.
 var normal_gravity = ProjectSettings.get_setting("physics/3d/default_gravity")
 
-func _set_state(new_state:States):
+func set_state(new_state:States):
 	var previous_state := state
 	if previous_state == new_state:
 		return
 
 	state = new_state
-	
-	
-	# slide 
-	if previous_state == States.SLIDE:
-		$CollisionShape3D.shape.height = player_stats.STAND_HEIGHT
-		$hitbox/CollisionShape3D.shape.height = player_stats.STAND_HEIGHT
-		_move_camera_vertical(player_stats.CAMERA_STAND_HEIGHT, player_stats.CAMERA_MOVE_TIME)
-	
-	if state == States.SLIDE:
-		$CollisionShape3D.shape.height = player_stats.CROUCH_HEIGHT
-		$hitbox/CollisionShape3D.shape.height = player_stats.CROUCH_HEIGHT
-		_move_camera_vertical(player_stats.CAMERA_CROUCH_HEIGHT, player_stats.CAMERA_MOVE_TIME)
 
 	# sprint
 	if previous_state == States.SPRINTING:
@@ -81,7 +69,7 @@ func _set_state(new_state:States):
 			last_tend_direction = direction 
 
 
-func _attack() -> void:
+func attack() -> void:
 	var space_state = CAMERA_CONTROLLER.get_world_3d().direct_space_state
 	var screen_center = get_viewport().size / 2
 	var origin = CAMERA_CONTROLLER.project_ray_origin(screen_center)
@@ -91,7 +79,7 @@ func _attack() -> void:
 	var result = space_state.intersect_ray(query)
 	print(result)
 
-func _shoot_web():
+func shoot_web():
 	#get params
 	var space = get_world_3d().direct_space_state
 	var from = CAMERA_CONTROLLER.global_position
@@ -106,11 +94,11 @@ func _shoot_web():
 
 	# check if swinging is possible
 	if result and result.position.distance_to(global_position) <= player_stats.MAX_SWING_DISTANCE:
-		_set_state(States.SWINGING)
+		set_state(States.SWINGING)
 		swing_point = result.position
 
 # simulate swinging web
-func _draw_rope(start: Vector3, end: Vector3):
+func draw_rope(start: Vector3, end: Vector3):
 	var dist = self.global_position.distance_to(swing_point)
 	rope.look_at(swing_point)
 	rope.scale = Vector3(1, 1, -dist)
@@ -125,18 +113,18 @@ func _tend_camera(direction:String):
 	elif direction == "normal":
 		tween.tween_property(CAMERA_CONTROLLER, "rotation:z", 0, player_stats.TEND_SPEED)
 
-func _move_camera_vertical(value: float, time:float):
+func move_camera_vertical(value: float, time:float):
 	var tween = create_tween()
 	tween.set_ease(Tween.EASE_IN_OUT)
 	tween.tween_property(CAMERA_CONTROLLER, "transform:y", value, time)
 	
 
-func _start_slide():
-	_set_state(States.SLIDE)
+func start_slide():
+	set_state(States.SLIDE)
 
 	
-func _stop_slide():
-	_set_state(States.IDLE)
+func stop_slide():
+	set_state(States.IDLE)
 
 	
 	var move_dir = Vector3(velocity.x, 0, velocity.z).normalized()
@@ -153,7 +141,7 @@ func _input(event):
 	if event.is_action_pressed("exit"):
 		get_tree().quit()
 
-func _update_camera(delta):
+func update_camera(delta):
 	
 	# Rotates camera using euler rotation
 	_mouse_rotation.x += _tilt_input * delta
@@ -191,92 +179,20 @@ func _physics_process(delta):
 	velocity -= friction_force
 	
 	# Update camera movement based on mouse movement
-	_update_camera(delta)
+	update_camera(delta)
 	
 	# Add the gravity.
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	else:
 		if not state in [States.SLIDE, States.WALLRUNNING , States.WALLJUMPING]:
-			_set_state(States.IDLE)
-	
-	# sprinting
-	if Input.is_action_pressed("sprint") and not state in [ States.SWINGING, States.SLIDE ]:
-		_set_state(States.SPRINTING)
-	elif Input.is_action_just_released("sprint") and not state in [ States.SWINGING, States.SLIDE ]:
-		_set_state(States.WALKING)
+			set_state(States.IDLE)
 		
-		
-	# Jumping
-	if Input.is_action_just_pressed("jump"):
-		if is_on_floor():
-			jump_count = 1
-			velocity.y = jump
-			_set_state(States.JUMPING)
-
-		if not is_on_floor():
-			if jump_count <= player_stats.MAX_JUMPS:
-				jump_count += 1
-				velocity.y = jump
-				_set_state(States.JUMPING)
-
-	
-	# sliding
-	if Input.is_action_just_pressed("slide") and is_on_floor() and velocity.length() > 2.0:
-		_start_slide()
-		
-	if state == States.SLIDE:
-		var floor_normal = get_floor_normal()
-		var slope_angle = rad_to_deg(acos(floor_normal.dot(Vector3.UP)))
-		if slope_angle > -80.0:
-			if slope_angle > 1.0:
-				var slide_friction_force = velocity * player_stats.SLIDE_FRICTION * delta
-				velocity -= slide_friction_force * (slope_angle / 100)
-			else:
-				var slide_friction_force = velocity * player_stats.SLIDE_FRICTION * delta
-				velocity -= slide_friction_force
-		
-			if velocity.length() < player_stats.SLIDE_DURATION:
-				_stop_slide()
-		else:
-			_stop_slide()
-
-
-	# swinging
-	if Input.is_action_just_pressed("swing") :
-		_shoot_web()
-		
-	if state == States.SWINGING:
-		var to_hook = swing_point - global_position
-		var distance = to_hook.length()
-
-		if distance > 0:
-			_draw_rope(self.global_position, swing_point)
-			rope.visible = true
-			
-			var direction_to_hook = to_hook.normalized()
-
-			# Simulate spring pull force toward swing point
-			var force = direction_to_hook * player_stats.SWING_FORCE
-
-			# Optional damping (reduces jitter)
-			var damping = -velocity.normalized() * player_stats.SWING_DAMPING
-
-			velocity += (force + damping) * delta
-			
-			if Input.is_action_just_pressed("jump"):
-				jump_count = 0
-				velocity.y = jump
-				_set_state(States.JUMPING)
-				
-	else:
-		rope.visible = false
-	
 	# Dash
 	if Input.is_action_just_pressed("dash"):
 		$dash.wait_time = player_stats.DASH_DURATION
 		$dash.start()
-		_set_state(States.DASH)
+		set_state(States.DASH)
 		var direction = (transform.basis * Vector3(0.0, 0, -1.0)).normalized()
 		velocity.x = direction.x * player_stats.DASH_VELOCITY
 		velocity.z = direction.z * player_stats.DASH_VELOCITY
@@ -285,17 +201,17 @@ func _physics_process(delta):
 	if is_on_wall():
 		# walljump
 		if Input.is_action_just_pressed("jump"):
-			_set_state(States.WALLJUMPING)
+			set_state(States.WALLJUMPING)
 			velocity = get_wall_normal() * player_stats.WALLJUMP_VELOCITY
 			velocity.y += player_stats.JUMP_VELOCITY * 1
 		# wall run
 	if is_on_wall() and not is_on_floor():
 		if Input.is_action_pressed("forward"):
 			if state != States.WALLRUNNING:
-				_set_state(States.WALLRUNNING)
+				set_state(States.WALLRUNNING)
 	else:
 		if state == States.WALLRUNNING:
-			_set_state(States.IDLE)
+			set_state(States.IDLE)
 			
 	if not state in [ States.DASH, States.SLIDE, States.SWINGING, States.WALLJUMPING ]:
 	# movement
@@ -329,4 +245,4 @@ func _physics_process(delta):
 
 func _on_dash_timeout() -> void:
 	if not state == States.SWINGING:
-		_set_state(States.IDLE) # Replace with function body.
+		set_state(States.IDLE) # Replace with function body.

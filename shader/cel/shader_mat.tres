@@ -1,4 +1,4 @@
-[gd_resource type="ShaderMaterial" load_steps=4 format=3 uid="uid://dwy3lj5w2smtt"]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://dwy3lj5w2smtt"]
 
 [ext_resource type="Shader" uid="uid://crphfc7woalmi" path="res://shader/cel/outline.gdshader" id="1_hmjji"]
 [ext_resource type="Shader" uid="uid://dlt0dbfmm5bby" path="res://shader/cel/cel-shader-base.gdshader" id="2_8veuj"]
