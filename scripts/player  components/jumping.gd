@@ -1,9 +1,10 @@
 extends Node
+class_name Jumping
 
-@export var player : Player
+@onready var player: Player = $".."
 
 func _physics_process(_delta: float) -> void:
-    # Jumping
+	# Jumping
 	if Input.is_action_just_pressed("jump"):
 		if player.is_on_floor():
 			player.jump_count = 1

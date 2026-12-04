@@ -1,10 +1,15 @@
-[gd_scene load_steps=13 format=3 uid="uid://crc8i48xbm0ki"]
+[gd_scene format=3 uid="uid://crc8i48xbm0ki"]
 
 [ext_resource type="Script" uid="uid://bcq6eqp7i8b5e" path="res://scripts/player.gd" id="1_bexej"]
 [ext_resource type="PackedScene" uid="uid://b8ophetwei2tr" path="res://scenes/rope.tscn" id="2_qhqgy"]
 [ext_resource type="Shader" uid="uid://c2sjjh8pq3srd" path="res://shader/speed/speed.gdshader" id="4_dqkch"]
 [ext_resource type="Script" uid="uid://6uxemtc2qan1" path="res://scripts/reticle.gd" id="4_hcdxn"]
 [ext_resource type="Script" uid="uid://bv0g0ydvl3rxq" path="res://scripts/speed_shader.gd" id="5_qlg0r"]
+[ext_resource type="Script" uid="uid://bebop5qw5hqp0" path="res://scripts/player  components/dashing.gd" id="6_y4r1p"]
+[ext_resource type="Script" uid="uid://ptvhak0nr0ue" path="res://scripts/player  components/wallrun.gd" id="7_d2wvv"]
+[ext_resource type="Script" uid="uid://df2g4h32i2183" path="res://scripts/player  components/swinging.gd" id="8_3v2ag"]
+[ext_resource type="Script" uid="uid://b2rxmc0vb75k1" path="res://scripts/player  components/sprinting.gd" id="9_jej6c"]
+[ext_resource type="Script" uid="uid://bqm8v5broqsqr" path="res://scripts/player  components/jumping.gd" id="10_f1ej7"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_h2i8x"]
 
@@ -35,35 +40,35 @@ shader_parameter/animation_speed = 20.0
 shader_parameter/blur_strength = 0.01
 shader_parameter/effect_power = 1.0
 
-[node name="player" type="CharacterBody3D" node_paths=PackedStringArray("CAMERA_CONTROLLER")]
+[node name="player" type="CharacterBody3D" unique_id=1723938687 node_paths=PackedStringArray("CAMERA_CONTROLLER")]
 collision_layer = 2
 collision_mask = 3
 script = ExtResource("1_bexej")
 CAMERA_CONTROLLER = NodePath("cameraController/Camera3D")
 
-[node name="Rope" parent="." instance=ExtResource("2_qhqgy")]
+[node name="Rope" parent="." unique_id=1985518428 instance=ExtResource("2_qhqgy")]
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=980533072]
 shape = SubResource("CapsuleShape3D_h2i8x")
 
-[node name="testMesh" type="MeshInstance3D" parent="."]
+[node name="testMesh" type="MeshInstance3D" parent="." unique_id=1910924682]
 mesh = SubResource("CapsuleMesh_iyc5q")
 surface_material_override/0 = SubResource("StandardMaterial3D_sey2w")
 
-[node name="hitbox" type="Area3D" parent="."]
+[node name="hitbox" type="Area3D" parent="." unique_id=1563450340]
 collision_layer = 2
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="hitbox"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="hitbox" unique_id=1845693873]
 shape = SubResource("CylinderShape3D_wvkpk")
 
-[node name="cameraController" type="Node3D" parent="."]
+[node name="cameraController" type="Node3D" parent="." unique_id=884736128]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 
-[node name="Camera3D" type="Camera3D" parent="cameraController"]
+[node name="Camera3D" type="Camera3D" parent="cameraController" unique_id=181951184]
 
-[node name="HUD" type="CanvasLayer" parent="."]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1042559381]
 
-[node name="reticle" type="CenterContainer" parent="HUD"]
+[node name="reticle" type="CenterContainer" parent="HUD" unique_id=1570489741]
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -74,7 +79,7 @@ grow_vertical = 2
 script = ExtResource("4_hcdxn")
 CIRCLE_THICKNESS = 3.0
 
-[node name="ColorRect" type="ColorRect" parent="HUD"]
+[node name="ColorRect" type="ColorRect" parent="HUD" unique_id=1523786979]
 process_mode = 3
 material = SubResource("ShaderMaterial_qlg0r")
 anchors_preset = 15
@@ -85,23 +90,43 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("5_qlg0r")
 
-[node name="normal" type="Label" parent="HUD"]
+[node name="normal" type="Label" parent="HUD" unique_id=584230114]
 offset_left = 25.0
 offset_top = 30.0
 offset_right = 65.0
 offset_bottom = 53.0
 text = "normal"
 
-[node name="dash" type="Timer" parent="."]
+[node name="dash" type="Timer" parent="." unique_id=1676765515]
 
-[node name="wallrun raycasts" type="Node3D" parent="."]
+[node name="wallrun raycasts" type="Node3D" parent="." unique_id=1969943071]
 
-[node name="right" type="RayCast3D" parent="wallrun raycasts"]
+[node name="right" type="RayCast3D" parent="wallrun raycasts" unique_id=1869832720]
 target_position = Vector3(0.75, 0, 0)
 collision_mask = 3
 
-[node name="left" type="RayCast3D" parent="wallrun raycasts"]
+[node name="left" type="RayCast3D" parent="wallrun raycasts" unique_id=634679462]
 target_position = Vector3(-0.75, 0, 0)
 collision_mask = 3
+
+[node name="Dashing" type="Node" parent="." unique_id=231460219]
+script = ExtResource("6_y4r1p")
+metadata/_custom_type_script = "uid://bebop5qw5hqp0"
+
+[node name="Wallrun" type="Node" parent="." unique_id=168833240]
+script = ExtResource("7_d2wvv")
+metadata/_custom_type_script = "uid://ptvhak0nr0ue"
+
+[node name="Swinging" type="Node" parent="." unique_id=788024261]
+script = ExtResource("8_3v2ag")
+metadata/_custom_type_script = "uid://df2g4h32i2183"
+
+[node name="Sprinting" type="Node" parent="." unique_id=99811940]
+script = ExtResource("9_jej6c")
+metadata/_custom_type_script = "uid://b2rxmc0vb75k1"
+
+[node name="Jumping" type="Node" parent="." unique_id=1214511260]
+script = ExtResource("10_f1ej7")
+metadata/_custom_type_script = "uid://bqm8v5broqsqr"
 
 [connection signal="timeout" from="dash" to="." method="_on_dash_timeout"]

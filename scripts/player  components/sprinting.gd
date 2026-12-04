@@ -1,6 +1,7 @@
 extends Node
+class_name Sprinting
 
-@export var player: Player
+@onready var player: Player = $".."
 
 func _physics_process(_delta: float) -> void:
 	# sprinting

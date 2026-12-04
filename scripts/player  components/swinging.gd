@@ -1,6 +1,7 @@
 extends Node
+class_name Swinging
 
-@export var player: Player
+@onready var player: Player = $".."
 
 func _physics_process(delta: float) -> void:
 	# swinging
@@ -12,13 +13,13 @@ func _physics_process(delta: float) -> void:
 		var distance = to_hook.length()
 
 		if distance > 0:
-			player.draw_rope(self.global_position, player.swing_point)
+			player.draw_rope(player.global_position, player.swing_point)
 			player.rope.visible = true
 			
 			var direction_to_hook = to_hook.normalized()
 
 			# Simulate spring pull force toward swing point
-			var force = player.direction_to_hook * player.player_stats.SWING_FORCE
+			var force = direction_to_hook * player.player_stats.SWING_FORCE
 
 			# Optional damping (reduces jitter)
 			var damping = -player.velocity.normalized() * player.player_stats.SWING_DAMPING

@@ -1,6 +1,7 @@
 extends Node
+class_name Sliding
 
-@export var player: Player
+@onready var player: Player = $".."
 
 func _physics_process(_delta: float) -> void:
 	# slide 
@@ -18,14 +19,14 @@ func _physics_process(_delta: float) -> void:
 		player.start_slide()
 		
 	if player.state == player.States.SLIDE:
-		var floor_normal = get_floor_normal()
+		var floor_normal = player.get_floor_normal()
 		var slope_angle = rad_to_deg(acos(floor_normal.dot(Vector3.UP)))
 		if slope_angle > -80.0:
 			if slope_angle > 1.0:
-				var player.slide_friction_force = player.velocity * player.player_stats.SLIDE_FRICTION * delta
+				var slide_friction_force = player.velocity * player.player_stats.SLIDE_FRICTION * delta
 				player.velocity -= player.slide_friction_force * (slope_angle / 100)
 			else:
-				var player.slide_friction_force = player.velocity * player.player_stats.SLIDE_FRICTION * delta
+				var slide_friction_force = player.velocity * player.player_stats.SLIDE_FRICTION * delta
 				player.velocity -= player.slide_friction_force
 		
 			if player.velocity.length() < player.player_stats.SLIDE_DURATION:
