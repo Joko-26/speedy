@@ -190,17 +190,29 @@ func _physics_process(delta):
 	if not state in [States.DASH, States.SLIDE, States.SWINGING, States.WALLJUMPING]:
 	# movement
 		if is_on_floor():
-			var input_dir = Input.get_vector("left", "right", "forward", "backward")
-			var direction = (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
-			
-			if direction:
-				var horizontal_velocity = Vector2(velocity.x, velocity.z)
-				var target_velocity = Vector2(direction.x, direction.z) * speed
+			if Input.is_action_pressed("keep-momentum"): 
+				var input_dir = Input.get_vector("left", "right", "forward", "backward")
+				var direction = (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
+				
+				if direction:
+					var horizontal_velocity = Vector2(velocity.x, velocity.z)
+					var target_velocity = Vector2(direction.x, direction.z) * speed
 
-				horizontal_velocity = horizontal_velocity.move_toward(target_velocity, player_stats.ACCELERATION * speed)
+					horizontal_velocity = horizontal_velocity.move_toward(target_velocity, player_stats.ACCELERATION * speed)
 
-				velocity.x = horizontal_velocity.x
-				velocity.z = horizontal_velocity.y
+					velocity.x = horizontal_velocity.x
+					velocity.z = horizontal_velocity.y
+			else:
+				var input_dir = Input.get_vector("left", "right", "forward", "backward")
+				var direction = (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
+
+				if input_dir:
+					velocity.x = direction.x * speed / 2
+					velocity.z = direction.z * speed / 2
+				else:
+					velocity.x = move_toward(velocity.x, 0.0, 1)
+					velocity.z = move_toward(velocity.z, 0.0, 1)
+
 		else:
 			var input_dir = Input.get_vector("left", "right", "forward", "backward")
 			var direction = (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
@@ -209,7 +221,7 @@ func _physics_process(delta):
 				var horizontal_velocity = Vector2(velocity.x, velocity.z)
 				var target_velocity = Vector2(direction.x, direction.z) * speed
 
-				horizontal_velocity = horizontal_velocity.move_toward(target_velocity, player_stats.ACCELERATION * speed)
+				horizontal_velocity = horizontal_velocity.move_toward(target_velocity, player_stats.ACCELERATION * speed / 2)
 
 				velocity.x = horizontal_velocity.x
 				velocity.z = horizontal_velocity.y
