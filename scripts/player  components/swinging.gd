@@ -19,7 +19,7 @@ func _physics_process(delta: float) -> void:
 			var direction_to_hook = to_hook.normalized()
 
 			# Simulate spring pull force toward swing point
-			var force = direction_to_hook * player.player_stats.SWING_FORCE
+			var force = direction_to_hook * player.player_stats.SWING_FORCE * remap(clampf((absf(player.velocity.x) + absf(player.velocity.z) / 2), 1, 100), 1, 100, 1, 4)
 
 			# Optional damping (reduces jitter)
 			var damping = -player.velocity.normalized() * player.player_stats.SWING_DAMPING

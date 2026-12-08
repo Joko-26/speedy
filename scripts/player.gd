@@ -49,7 +49,6 @@ func set_state(new_state: States):
 		
 	# wallrun
 	if previous_state == States.WALLRUNNING:
-		# todo: move into _ready
 		gravity = normal_gravity
 		if not last_tend_direction == "normal":
 			_tend_camera("normal")
@@ -187,7 +186,7 @@ func _physics_process(delta):
 		if not state in [States.SLIDE, States.WALLRUNNING, States.WALLJUMPING]:
 			set_state(States.IDLE)
 			
-	if not state in [States.DASH, States.SLIDE, States.SWINGING, States.WALLJUMPING]:
+	if not state in [States.DASH, States.SLIDE, States.WALLJUMPING]:
 	# movement
 		if is_on_floor():
 			if Input.is_action_pressed("keep-momentum"): 
@@ -221,7 +220,10 @@ func _physics_process(delta):
 				var horizontal_velocity = Vector2(velocity.x, velocity.z)
 				var target_velocity = Vector2(direction.x, direction.z) * speed
 
-				horizontal_velocity = horizontal_velocity.move_toward(target_velocity, player_stats.ACCELERATION * speed / 2)
+				if state == States.SWINGING:
+					horizontal_velocity = horizontal_velocity.move_toward(target_velocity, player_stats.ACCELERATION * speed / 2.5)
+				else:
+					horizontal_velocity = horizontal_velocity.move_toward(target_velocity, player_stats.ACCELERATION * speed / 3)
 
 				velocity.x = horizontal_velocity.x
 				velocity.z = horizontal_velocity.y
