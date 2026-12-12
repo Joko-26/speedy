@@ -3,7 +3,7 @@ class_name Sliding
 
 @onready var player: Player = $".."
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	# slide 
 	if player.previous_state == player.States.SLIDE:
 		$CollisionShape3D.shape.height = player.player_stats.STAND_HEIGHT
