@@ -5,6 +5,7 @@
 [ext_resource type="Shader" uid="uid://c2sjjh8pq3srd" path="res://shader/speed/speed.gdshader" id="4_dqkch"]
 [ext_resource type="Script" uid="uid://6uxemtc2qan1" path="res://scripts/reticle.gd" id="4_hcdxn"]
 [ext_resource type="Script" uid="uid://bv0g0ydvl3rxq" path="res://scripts/speed_shader.gd" id="5_qlg0r"]
+[ext_resource type="Script" uid="uid://b0b1veq85mk0k" path="res://scripts/ui/stamina_metre.gd" id="6_d2wvv"]
 [ext_resource type="Script" uid="uid://bebop5qw5hqp0" path="res://scripts/player  components/dashing.gd" id="6_y4r1p"]
 [ext_resource type="Script" uid="uid://ptvhak0nr0ue" path="res://scripts/player  components/wallrun.gd" id="7_d2wvv"]
 [ext_resource type="Script" uid="uid://df2g4h32i2183" path="res://scripts/player  components/swinging.gd" id="8_3v2ag"]
@@ -97,11 +98,34 @@ offset_right = 65.0
 offset_bottom = 53.0
 text = "normal"
 
+[node name="MarginContainer" type="MarginContainer" parent="HUD" unique_id=152725280]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="stamina_metre" type="ProgressBar" parent="HUD/MarginContainer" unique_id=1394000239]
+custom_minimum_size = Vector2(200, 20)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 8
+mouse_filter = 2
+step = 1.0
+value = 20.0
+show_percentage = false
+script = ExtResource("6_d2wvv")
+
 [node name="dash" type="Timer" parent="." unique_id=1676765515]
 
 [node name="wallrun raycasts" type="Node3D" parent="." unique_id=1969943071]
 
 [node name="right" type="RayCast3D" parent="wallrun raycasts" unique_id=1869832720]
+<<<<<<< HEAD
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.52, 0, 0)
 exclude_parent = false
 target_position = Vector3(0.4, 0, 0)
@@ -111,6 +135,14 @@ collide_with_areas = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.52, 0, 0)
 exclude_parent = false
 target_position = Vector3(-0.4, 0, 0)
+=======
+target_position = Vector3(2, 0, 0)
+collision_mask = 3
+
+[node name="left" type="RayCast3D" parent="wallrun raycasts" unique_id=634679462]
+target_position = Vector3(-2, 0, 0)
+collision_mask = 3
+>>>>>>> ea6e94e11566e1cc2ab7557cc2379c7ccc35eb50
 
 [node name="Dashing" type="Node" parent="." unique_id=231460219]
 script = ExtResource("6_y4r1p")

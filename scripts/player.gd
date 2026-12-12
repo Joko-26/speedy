@@ -27,6 +27,8 @@ var wall_jump_lock_timer := 0.0
 var last_tend_direction: String = "normal"
 var gravity
 var current_velocity: float
+var stamina:float
+var current_stamina_recovery: float = 0.0
 
 # Get the gravity from the project settings to be synced with RigidBody nodes.
 var normal_gravity = ProjectSettings.get_setting("physics/3d/default_gravity")
@@ -167,6 +169,18 @@ func _ready() -> void:
 	
 
 func _physics_process(delta):
+
+	# stamina timer
+	if current_stamina_recovery + 1 <= player_stats.STAMINA_RECOVERY_SPEED:
+		current_stamina_recovery += 1
+	else:
+		current_stamina_recovery = 0.0
+		if stamina + player_stats.STAMINA_RECOVERY <= player_stats.MAX_STAMINA:
+			stamina += player_stats.STAMINA_RECOVERY
+		else:
+			stamina = player_stats.MAX_STAMINA
+	
+
 	if wall_jump_lock_timer > 0.0:
 		wall_jump_lock_timer -= delta
 		
