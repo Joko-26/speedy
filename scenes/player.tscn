@@ -42,7 +42,7 @@ shader_parameter/effect_power = 1.0
 
 [node name="player" type="CharacterBody3D" unique_id=1723938687 node_paths=PackedStringArray("CAMERA_CONTROLLER")]
 collision_layer = 2
-collision_mask = 3
+floor_stop_on_slope = false
 script = ExtResource("1_bexej")
 CAMERA_CONTROLLER = NodePath("cameraController/Camera3D")
 
@@ -102,12 +102,15 @@ text = "normal"
 [node name="wallrun raycasts" type="Node3D" parent="." unique_id=1969943071]
 
 [node name="right" type="RayCast3D" parent="wallrun raycasts" unique_id=1869832720]
-target_position = Vector3(0.75, 0, 0)
-collision_mask = 3
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.52, 0, 0)
+exclude_parent = false
+target_position = Vector3(0.4, 0, 0)
+collide_with_areas = true
 
 [node name="left" type="RayCast3D" parent="wallrun raycasts" unique_id=634679462]
-target_position = Vector3(-0.75, 0, 0)
-collision_mask = 3
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.52, 0, 0)
+exclude_parent = false
+target_position = Vector3(-0.4, 0, 0)
 
 [node name="Dashing" type="Node" parent="." unique_id=231460219]
 script = ExtResource("6_y4r1p")

@@ -40,6 +40,7 @@ class_name PlayerStats
 @export var WALLRUN_GRAVITY = 10.0
 @export var TEND_VALUE = 30.0
 @export var TEND_SPEED = 1.0
+@export var WALLRUN_FORCE = 10.0
 
 @export_category("camera-controller")
 @export var MOUSE_SENSITIVITY = 0.5
